@@ -71,7 +71,10 @@ def test_ton_und_musik(browser):
     assert schleife[0] and abs(schleife[1] - schleife[2]) < 0.01
     assert p.evaluate("TONVAR.waehlen.length") == 3  # Varianten
     p.evaluate("()=>startFig('Noah')")
-    p.wait_for_function("MUSJETZT==='runde1'", timeout=8000)
+    p.wait_for_timeout(300)
+    assert p.evaluate("MUSJETZT") == "dorf"  # dasselbe Stueck laeuft in den Runden weiter
+    p.evaluate("()=>{S.event='ruhig';S.screen='summary';render()}")
+    p.wait_for_function("MUSJETZT==='abend'", timeout=8000)
     p.click(".actbar .tonbtn")
     assert "Nur Ton" in p.inner_text(".actbar .tonbtn") and p.evaluate("MUSJETZT") is None
     p.click(".actbar .tonbtn")

@@ -12,7 +12,7 @@ Du spielst eine Figur, die 2026 mit dem Schweizer Durchschnitt von 12.8 t Treibh
 - Gruppenspiel: Firebase Realtime Database (Standort Belgien), anonyme Anmeldung, keine Namen. Räume lassen sich nach 24 Stunden nicht mehr verändern und werden beim Eröffnen neuer Räume gelöscht.
 - Die Startseite zeigt ein belebtes Dorf in Pixelart. Es wird auf einer Canvas gezeichnet; bei «Bewegung reduzieren» im Betriebssystem steht es still.
 - Spielnummer: Mit `?spiel=4A` am Ende der Adresse bekommen alle, die allein spielen, dieselben Abstimmungen, Würfe und Ereignisse. Die Karten sind nur bei gleicher Figur und gleichen Entscheiden gleich. So lassen sich Entscheide in der Nachbesprechung vergleichen. Ohne Zusatz gibt es pro Partie eine neue Nummer; sie steht am Schluss in der Auswertung.
-- Ton und Musik: Zu Beginn an, sie starten mit der ersten Berührung. Der Schalter unten in der Leiste und auf der Startseite wechselt zwischen «Musik und Ton», «Nur Ton» und «Ton aus» und bleibt im Browser gespeichert. Die Musik liegt in `musik/` und wird nur geladen, wenn sie spielt; wer `index.html` allein öffnet, hat Töne ohne Musik. Alles CC0, siehe `src/ton/QUELLEN.md`.
+- Ton und Musik: Zu Beginn an, sie starten mit der ersten Berührung. Der Schalter unten in der Leiste und auf der Startseite wechselt zwischen «Musik und Ton», «Nur Ton» und «Ton aus» und bleibt im Browser gespeichert. Die Musik liegt in `musik/` und wird nur geladen, wenn sie spielt; wer `index.html` allein öffnet, hat Töne ohne Musik. Töne CC0, Musik CC BY 4.0, siehe `src/ton/QUELLEN.md`.
 - Eine angefangene Partie bleibt im Browser gespeichert und lässt sich nach dem Neuladen auf der Startseite fortsetzen.
 - Das Spiel ist eine einzige Datei (`index.html`) ohne Abhängigkeiten ausser Firebase für das Gruppenspiel und der Musik in `musik/`.
 
@@ -21,6 +21,7 @@ Du spielst eine Figur, die 2026 mit dem Schweizer Durchschnitt von 12.8 t Treibh
 - Figuren, Dorf, Häuser, Tiere, Bäume und einige Symbole: «Cute Fantasy RPG» von Kenmi (https://kenmi-art.itch.io/cute-fantasy-rpg), verändert und in Graustufen, nur als eingebettete Bilder im Spiel. Die Grafiken dürfen nicht separat weiterverwendet werden.
 - Bereichs-Icons: «1-bit Pixel Icons» von Nikoichu (CC0).
 - Autos: «TopDown Vehicles» von MinZiin (https://minzinn.itch.io/), Lizenz CC BY 4.0, in Graustufen.
+- Musik: «Town Themes» von tcarisland (https://opengameart.org/content/town-themes), Lizenz CC BY 4.0.
 - Schriften: Jersey 10, Silkscreen und Open Sans (SIL Open Font License), eingebettet.
 - `bilder/titelbild.png` und `bilder/vorschau.png` sind Screenshots der Startseite (für dieses README und die Link-Vorschau). Sie zeigen die Grafiken von Kenmi im Spiel; die Grafiken selbst liegen weiterhin nur im privaten Repo.
 

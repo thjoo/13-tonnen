@@ -1,6 +1,8 @@
 # Töne und Musik
 
-Alles steht unter **Creative Commons Zero (CC0)**: frei verwendbar, auch öffentlich, Nennung nicht nötig. Heruntergeladen am 26.11.2026.
+Die Töne stehen unter **Creative Commons Zero (CC0)**: frei verwendbar, auch öffentlich, Nennung nicht nötig. Heruntergeladen am 26.11.2026.
+
+Die Musik steht seit 2.12.2026 unter **CC BY 4.0**: frei verwendbar, auch öffentlich, mit Nennung (steht im README).
 
 Töne von Kenney (www.kenney.nl):
 
@@ -12,10 +14,10 @@ Töne von Kenney (www.kenney.nl):
 
 Musik:
 
-- Juhani Junkala, «JRPG Music Pack #4 [Calm]»: https://opengameart.org/content/jrpg-pack-4-calm
-- neonarkade, «Quaint Town»: https://opengameart.org/content/quaint-town
+- tcarisland, «Town Themes» (Town Theme und Town Theme Synth), CC BY 4.0: https://opengameart.org/content/town-themes
+- Bis 1.12.2026: Juhani Junkala, «JRPG Music Pack #4 [Calm]», und neonarkade, «Quaint Town» (CC0). Ersetzt, weil sie Thierry nicht gefiel; gewünscht ist ruhiges 8-Bit ohne Schlagzeug.
 
-Aufbereitet mit `aufbereiten.py` (Einstellungen dort). Töne: mono, Stille weg, Spitze auf −1 dBFS mal Lautstärke, MP3 64 kb/s, eingebettet in `index.html`. Hat ein Ton mehrere Dateien, wählt das Spiel zufällig und verstimmt leicht. Musik: Stereo, MP3 96 kb/s, liegt in `musik/` neben `index.html` und wird erst geladen, wenn sie spielt.
+Aufbereitet mit `aufbereiten.py` (Einstellungen dort). Töne: mono, Stille weg, Spitze auf −1 dBFS mal Lautstärke, MP3 64 kb/s, eingebettet in `index.html`. Hat ein Ton mehrere Dateien, wählt das Spiel zufällig und verstimmt leicht. Musik: Stereo, auf rund −16 LUFS, MP3 96 kb/s, liegt in `musik/` neben `index.html` und wird erst geladen, wenn sie spielt.
 
 | Ton | Wann | Quelle im Paket | Lautstärke | Bytes |
 |---|---|---|---|---|
@@ -41,9 +43,5 @@ Aufbereitet mit `aufbereiten.py` (Einstellungen dort). Töne: mono, Stille weg, 
 
 | Musik | Wann | Stück | Länge | Bytes |
 |---|---|---|---|---|
-| musik/dorf.mp3 | Intro und Startseite | Juhani Junkala: «A Place I Call Home» | 46 s | 558144 |
-| musik/runde1.mp3 | Runden 1, 4, 7 | Juhani Junkala: «Peaceful Days» | 64 s | 768528 |
-| musik/runde2.mp3 | Runden 2, 5, 8 | Juhani Junkala: «Summer Memories» | 65 s | 786240 |
-| musik/runde3.mp3 | Runden 3, 6 | neonarkade: «Quaint Town» (Loopable) | 102 s | 1229904 |
-| musik/abend.mp3 | Abstimmungsabend und Dorf nach der Runde | Juhani Junkala: «Childhood Friends» | 103 s | 1235088 |
-| musik/schluss.mp3 | Outro und Auswertung | Juhani Junkala: «Innocence» | 71 s | 854064 |
+| musik/dorf.mp3 | Intro, Startseite und alle Runden (läuft durch) | tcarisland: «Town Theme» | 108 s | 1296864 |
+| musik/abend.mp3 | Abstimmungsabend, Dorf nach der Runde, Outro und Auswertung | tcarisland: «Town Theme (Synth)» | 72 s | 863568 |

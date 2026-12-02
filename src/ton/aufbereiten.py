@@ -1,4 +1,4 @@
-"""Macht aus den Kenney-Paketen und der Musik (alles CC0) die MP3 in src/ton/ und musik/. Nur noetig, wenn Toene neu gewaehlt werden.
+"""Macht aus den Kenney-Paketen (CC0) und der Musik (CC BY 4.0) die MP3 in src/ton/ und musik/. Nur noetig, wenn Toene neu gewaehlt werden.
 
   pip install soundfile lameenc numpy
   python src/ton/aufbereiten.py <Ordner mit den entpackten Kenney-Paketen> <Ordner mit der Musik>
@@ -37,14 +37,14 @@ TOENE = {
     "bauen": (["impactPlank_medium_000", "impactPlank_medium_001", "impactPlank_medium_002"], 0.5, 0.4),
 }
 # Name im Spiel: Datei im Musik-Ordner
+# Seit 2.12.2026 (Entscheid Thierry): ruhiges 8-Bit ohne Schlagzeug, tcarisland «Town Themes», CC BY 4.0
+# (https://opengameart.org/content/town-themes). Die MP3 von dort vorher in WAV umwandeln.
 STUECKE = {
-    "dorf": "Calm1 - A Place I Call Home",
-    "runde1": "Calm3 - Peaceful Days",
-    "runde2": "Calm5 - Summer Memories",
-    "runde3": "Quaint Town - LOOPABLE",
-    "abend": "Calm2 - Childhood Friends",
-    "schluss": "Calm6 - Innocence",
+    "dorf": "TownTheme",
+    "abend": "TownTheme_Synth",
 }
+# Nach der Spitze auf -1 dBFS noch so viel leiser (dB), damit beide Stuecke wie die alte Musik bei rund -16 LUFS liegen
+LEISER = {"dorf": 2.3, "abend": 3.7}
 
 def lies(quelle, name, mono=True):
     f = [p for p in glob.glob(f"{quelle}/**/*", recursive=True) if pathlib.Path(p).stem == name and p[-4:] in (".ogg", ".wav")]
@@ -78,19 +78,25 @@ def stueck(x):
     return x, int(np.flatnonzero(np.abs(x[:, 0]) > 0.003)[0])
 
 if __name__ == "__main__":
-    pakete, musik = sys.argv[1], sys.argv[2]
-    for f in HIER.glob("*.mp3"):
+    # --nur-musik: Toene bleiben, wie sie sind (python src/ton/aufbereiten.py --nur-musik <Ordner mit der Musik>)
+    nur_musik = sys.argv[1] == "--nur-musik"
+    pakete, musik = (None, sys.argv[2]) if nur_musik else (sys.argv[1], sys.argv[2])
+    for f in ([] if nur_musik else HIER.glob("*.mp3")):
         f.unlink()
-    for k, (namen, laut, maxs) in TOENE.items():
+    for k, (namen, laut, maxs) in ({} if nur_musik else TOENE).items():
         for i, name in enumerate(namen):
             ziel = k if len(namen) == 1 else f"{k}_{i + 1}"
             b = ton(lies(pakete, name), laut, maxs)
             (HIER / f"{ziel}.mp3").write_bytes(b)
             print(f"{ziel:12} {name:24} {len(b):6} Bytes")
     MUSIK.mkdir(exist_ok=True)
+    for f in MUSIK.glob("*.mp3"):
+        if f.stem not in STUECKE:
+            f.unlink()
     info = {}
     for k, name in STUECKE.items():
         x, lead = stueck(lies(musik, name, mono=False))
+        x = x * 10 ** (-LEISER.get(k, 0) / 20)
         b = mp3(x, 96)
         (MUSIK / f"{k}.mp3").write_bytes(b)
         info[k] = {"n": len(x), "lead": lead}

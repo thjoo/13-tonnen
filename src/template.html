@@ -363,7 +363,7 @@ details.rules>summary{font-size:13px}
 .vsay .dnext{position:absolute;right:10px;bottom:4px;font:400 16px var(--titel);animation:dnb .7s steps(2) infinite}
 .vsay::before{content:"";position:absolute;left:-16px;top:24px;width:12px;height:16px;background:var(--ink);clip-path:polygon(100% 0,100% 100%,75% 100%,75% 75%,50% 75%,50% 50%,25% 50%,25% 25%,0 25%,0 0)}
 .vsay .pname{position:absolute;top:-14px;left:12px;background:var(--ink);color:#fff;font:400 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 9px 3px}
-.vsay p{margin:4px 0 0;font:400 17px/1.3 var(--pix);color:var(--ink);padding-right:16px}
+.vsay p{margin:4px 0 0;font:400 21px/1.1 var(--titel);color:var(--ink);padding-right:16px}
 .vcols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .vcols .vti{min-height:44px;line-height:1.35}
 .vstat{font:400 11px var(--mono);text-transform:uppercase;color:var(--muted);min-height:16px;margin-bottom:8px}
@@ -378,7 +378,7 @@ details.rules>summary{font-size:13px}
 .vres .hint{display:block;margin-top:2px}
 .vnum{display:flex;justify-content:space-between;font:400 11px var(--mono);text-transform:uppercase;margin-top:5px}
 .vpct{font-weight:700;color:var(--ink)}.vk{color:var(--muted)}
-@media(max-width:700px){.vcols{grid-template-columns:1fr;gap:14px}.vbox.urne{max-height:92vh;overflow:auto;padding:14px 14px 0}.vbox.urne>.row:last-child{position:sticky;bottom:0;background:#fff;padding:10px 0 14px;margin-top:6px!important}.vclock{font-size:24px}.anchor{width:120px;height:80px;background-size:720px 80px}.anchor.talk{animation-name:anc2}@keyframes anc2{to{background-position:-720px 0}}.vnews{height:80px}.vsay{left:134px;top:4px}.vsay p{font-size:15px}.kgrid{max-width:190px;gap:2px}.kt{font-size:11px}.vcols .vti{min-height:0;margin-bottom:2px}.vbox.urne h2{font-size:24px}}
+@media(max-width:700px){.vcols{grid-template-columns:1fr;gap:14px}.vbox.urne{max-height:92vh;overflow:auto;padding:14px 14px 0}.vbox.urne>.row:last-child{position:sticky;bottom:0;background:#fff;padding:10px 0 14px;margin-top:6px!important}.vclock{font-size:24px}.anchor{width:120px;height:80px;background-size:720px 80px}.anchor.talk{animation-name:anc2}@keyframes anc2{to{background-position:-720px 0}}.vnews{height:80px}.vsay{left:134px;top:4px}.vsay p{font-size:19px}.kgrid{max-width:190px;gap:2px}.kt{font-size:11px}.vcols .vti{min-height:0;margin-bottom:2px}.vbox.urne h2{font-size:24px}}
 .vres{font-family:var(--titel);font-size:24px;min-height:30px;margin-top:6px}.vres .hint{font-family:var(--fliess);font-size:13px}
 .vres.ok,.vres.no{animation:stamp .35s steps(3) both}@keyframes stamp{0%{transform:scale(1.6);opacity:0}100%{transform:none;opacity:1}}
 .roll{position:absolute;top:-6px;bottom:-6px;width:4px;background:var(--ink);margin-left:-2px}
@@ -726,14 +726,14 @@ h3.vrule.tip::after{right:auto;left:0}
 const T=__TEXTS__;
 const M=__MECH__;
 const SPR=__SPR__;
-/* ---------- Ton und Musik (26.11.2026): Kenney-Pakete und Musik von Juhani Junkala und neonarkade, alles CC0, siehe src/ton/QUELLEN.md.
+/* ---------- Ton und Musik (26.11.2026): Kenney-Pakete (CC0), Musik seit 2.12.2026 von tcarisland (CC BY 4.0), siehe src/ton/QUELLEN.md.
    Zu Beginn an (Browser spielen erst nach der ersten Beruehrung). Der Schalter wechselt «Musik und Ton», «Nur Ton», «Ton aus» und bleibt gespeichert.
    Toene: kurze Puffer in der Datei, mehrere Varianten pro Ton (name_1, name_2 ...), leicht verstimmt, je Ton hoechstens alle 50 ms, hoechstens 8 gleichzeitig.
    Musik: liegt neben index.html in musik/ und wird erst geladen, wenn sie gebraucht wird; fehlt sie (Datei offline geoeffnet), bleibt es still.
    Jedes Stueck laeuft als genaue Schleife, Wechsel blenden ueber; bei Abstimmung und grossen Momenten wird sie leiser. Im Hintergrund ist alles pausiert. */
 const TON=__TON__,MUSIK=__MUSIK__;
 let TONCTX=null,TONAKTIV=0,TONZEIT=0,TONMIX=null,MUSMIX=null,MUSJETZT=null,MUSQ=null,MUSG=null,MUSWUNSCH=null,MUSTIEF=0;
-const TONBUF={},TONLAST={},TONVAR={},MUSPUF={},MUSLAED={},MUSVOL=0.42;
+const TONBUF={},TONOFF={},TONLAST={},TONVAR={},MUSPUF={},MUSLAED={},MUSVOL=0.42;
 for(const k in TON){const b=k.replace(/_\d+$/,"");(TONVAR[b]=TONVAR[b]||[]).push(k);}
 const TONWACKEL={klick:1,waehlen:1,zurueck:1,herz:1,herzweg:1,kanton:1,schritt:1,bauen:1,geld:1,seite:1,figur:1};
 const TONGROSS={ja:1.6,nein_abst:1.2,schluss:2.2,krise:1,chance:0.9,glocke:1.4};
@@ -742,15 +742,21 @@ function musikAn(){return tonAn()&&lsGet("13t_musik")!=="0";}
 function tonStart(){if(TONCTX||typeof window==="undefined")return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  try{TONCTX=new C();}catch(e){return;}
  TONMIX=TONCTX.createGain();TONMIX.connect(TONCTX.destination);MUSMIX=TONCTX.createGain();MUSMIX.gain.value=MUSVOL;MUSMIX.connect(TONCTX.destination);
- for(const k in TON)fetch(TON[k]).then(r=>r.arrayBuffer()).then(b=>TONCTX.decodeAudioData(b,d=>{TONBUF[k]=d},()=>{})).catch(()=>{});}
+ for(const k in TON)fetch(TON[k]).then(r=>r.arrayBuffer()).then(b=>TONCTX.decodeAudioData(b,d=>{TONBUF[k]=d;TONOFF[k]=tonEinsatz(d)},()=>{})).catch(()=>{});}
+/* Manche Toene werden erst nach 100 bis 300 ms laut (Karte waehlen, zuruecknehmen, Muenzen). Das klang verzoegert
+   (Rueckmeldung Thierry 2.12.2026). Darum startet jeder Ton dort, wo er 15 % seiner Spitze erreicht, 8 ms davor. */
+function tonEinsatz(d){const c=d.getChannelData(0);let pk=0;for(let i=0;i<c.length;i++){const a=Math.abs(c[i]);if(a>pk)pk=a;}
+ const g=pk*0.15;for(let i=0;i<c.length;i++)if(Math.abs(c[i])>=g)return Math.max(0,i/d.sampleRate-0.008);return 0;}
 function ton(k,delay=0,rate=0){if(!tonAn()||typeof performance==="undefined")return;tonStart();if(!TONCTX)return;TONZEIT=performance.now();
  const go=()=>{const now=performance.now();if(TONLAST[k]&&now-TONLAST[k]<50)return;const vs=TONVAR[k]||[k],key=vs[Math.floor(Math.random()*vs.length)],b=TONBUF[key];
   if(!b||!tonAn()||TONAKTIV>=8)return;TONLAST[k]=now;if(TONCTX.state==="suspended")TONCTX.resume();
-  const q=TONCTX.createBufferSource();q.buffer=b;q.playbackRate.value=rate||(TONWACKEL[k]?0.95+Math.random()*0.1:1);q.connect(TONMIX);TONAKTIV++;q.onended=()=>{TONAKTIV--};q.start();
+  const q=TONCTX.createBufferSource();q.buffer=b;q.playbackRate.value=rate||(TONWACKEL[k]?0.95+Math.random()*0.1:1);q.connect(TONMIX);TONAKTIV++;q.onended=()=>{TONAKTIV--};q.start(0,TONOFF[key]||0);
   if(TONGROSS[k])musikTief(TONGROSS[k]);};
  delay?setTimeout(go,delay):go();}
 // Musik
-function musikFuer(){const s=S&&S.screen;if(s==="round"||s==="event")return "runde"+(S.r%3+1);if(s==="summary"||s==="dorf")return "abend";if(s==="end")return "schluss";return "dorf";}
+/* Seit 2.12.2026 zwei Stuecke (tcarisland, «Town Themes», CC BY 4.0): Startseite und Runden das ruhige «Town Theme», das laeuft ueber die Runden durch;
+   Abstimmungsabend, Dorf nach der Runde und Schluss die Synth-Fassung. */
+function musikFuer(){const s=S&&S.screen;if(s==="summary"||s==="dorf"||s==="end")return "abend";return "dorf";}
 function musikPegel(s=0.6){if(!MUSMIX)return;const t=TONCTX.currentTime,f=performance.now()<MUSTIEF?0.3:(typeof document!=="undefined"&&document.querySelector&&document.querySelector(".vov")?0.45:1);
  MUSMIX.gain.cancelScheduledValues(t);MUSMIX.gain.setValueAtTime(MUSMIX.gain.value,t);MUSMIX.gain.linearRampToValueAtTime(musikAn()?MUSVOL*f:0,t+s);}
 function musikTief(sek){MUSTIEF=Math.max(MUSTIEF,performance.now()+sek*1000);musikPegel(0.12);setTimeout(()=>musikPegel(0.8),sek*1000+20);}
@@ -1519,7 +1525,7 @@ function viewStart(){window.DORF_P=0;window.DORF_SMOKEOFF=0;window.DORF_ON={};wi
   <details class="rules"><summary>Regeln im Überblick</summary>${rulesHTML()}</details><button class="linkish" onclick="startIntro()">Intro nochmals ansehen</button></div>
   <div class="herobox"><div class="ibox"><div class="lbl">Heute</div><div class="v">13 t</div><div class="hint">pro Person und Jahr</div></div><div class="arrow">›</div><div class="ibox hi"><div class="lbl">Verträglich</div><div class="v">0.6 t</div><div class="hint">pro Person und Jahr</div></div></div></div>`}
  ${S.netErr?`<div class="callout"><span class="ic">!</span><span>${esc0(S.netErr)}</span></div>`:""}
- <p class="hint credits">Figuren: «Cute Fantasy RPG» von Kenmi (kenmi-art.itch.io), verändert. Bereichs-Icons: «1-bit Pixel Icons» von Nikoichu (CC0). Autos: «TopDown Vehicles» von MinZiin (CC BY 4.0). · <a href="#lehrperson" onclick="openTeacher();return false" style="color:inherit">Ansicht für Lehrpersonen</a></p></div>`;
+ <p class="hint credits">Figuren: «Cute Fantasy RPG» von Kenmi (kenmi-art.itch.io), verändert. Bereichs-Icons: «1-bit Pixel Icons» von Nikoichu (CC0). Autos: «TopDown Vehicles» von MinZiin (CC BY 4.0). Musik: «Town Themes» von tcarisland (CC BY 4.0). Töne von Kenney (CC0). · <a href="#lehrperson" onclick="openTeacher();return false" style="color:inherit">Ansicht für Lehrpersonen</a></p></div>`;
 }
 /* Ende umdeuten (Ojala: umdeuten, anderen vertrauen, selbst wirken): Was hast du geschafft, wer macht den Rest? */
 function restHTML(a,parts,own){const get=n=>(parts.find(x=>x[0]==n)||[0,0])[1];
