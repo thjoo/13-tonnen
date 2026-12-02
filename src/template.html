@@ -809,7 +809,7 @@ function applyFx(){const k=FX;FX=[];if(typeof document==="undefined"||!document.
   else if(e==="heart"){bubble(IC("herz",16),800);}
   else if(e==="yay"){figClass("hop",400,1300);sparks(1350);bubble(FXI("bang")+FXI("bang"),1400,1300);}
   else if(e==="sad"){figClass("sad",1200,1300);bubble(FXI("dots"),1500,1300);}
-  else if(e==="bang"){ton(EVKIND[S.event||S.nextEvent]==="Gelegenheit"?"chance":"krise",350);figClass("shake",500,350);bubble(FXI("bang"),1400,350);}
+  else if(e==="bang"){const gut=EVGUT.has(EVKIND[S.event||S.nextEvent]);ton(gut?"chance":"krise",350);if(gut&&(S.event||S.nextEvent)==="E9"){figClass("jump",800,350);sparks(450);}else figClass("shake",500,350);bubble(FXI("bang"),1400,350);}
   else if(e==="wishgone"){bubble(`<span class="wb">${IC("herz",12,true)}</span>`+FXI("dots"),1500);}
   else if(e==="walk")walkOverlay();
   else if(e==="end"){if(RM())ton("schluss");endAnim();const ok=val(2050,ACT)<6&&sum(2026,2050,ACT)<200,mid=val(2050,ACT)<val(2050,NO);const d=RM()?0:2500;
@@ -1089,7 +1089,8 @@ function shuffle(a,R=Math.random){return a.map(x=>[R(),x]).sort((p,q)=>p[0]-q[0]
 function pickProj(){return shuffle(Object.keys(PROJ),rng("proj"));}
 
 /* ---------- Krisen offen ---------- */
-const EVKIND={E1:"Krise",E2:"Krise",E2m:"Krise",E3:"Gelegenheit",E4:"Krise",E5:"Klima",E6:"Klima",E7:"Klima",E8:"Klima",E9:"Weltweit"};
+const EVKIND={E1:"Krise",E2:"Krise",E2m:"Krise",E3:"Gelegenheit",E4:"Krise",E5:"Klima",E6:"Klima",E7:"Klima",E8:"Klima",E9:"Historisch"};
+const EVGUT=new Set(["Gelegenheit","Historisch"]);
 const KLIMA=["E5","E6","E7","E8"];
 /* Klimakonferenz (E9, 24.11.2026): kommt in jeder kurzen Partie nach der Runde, die 2035 beginnt (Runde 3).
    Ab dem Folgejahr wird alles, was im Ausland hergestellt wird, zusaetzlich um COPRM pro Jahr sauberer.
@@ -1123,7 +1124,7 @@ function crisisBody(ne){const t=T[ne],g=evGame(ne);return `<p class="tx">${esc(t
 function crisisAll(){return `<details><summary>Alle Ereignisse im Spiel</summary><table>${[fig()&&fig().ban.includes("W2")?"E2m":"E2","E4","E1","E3",...KLIMA,...(copOn()?["E9"]:[])].map(e=>`<tr><td>${esc(T[e].title)}</td><td class="hint">${EVKIND[e]}</td><td class="n">${evStatus(e)}</td></tr>`).join("")}</table><p class="hint">Klima-Ereignisse werden häufiger: In dieser Runde kommt mit ${Math.round(klimaP()*100)} % Wahrscheinlichkeit eines.</p></details>`;}
 function crisisBigOpen(){return S.screen==="round"&&!S.results&&!S.waiting&&S.nextEvent&&S.nextEvent!=="ruhig"&&S.crisisSeen!==S.r;}
 function crisisBigHTML(){if(!crisisBigOpen())return"";const ne=S.nextEvent;
- return `<div class="ovl" onclick="if(event.target===this)crisisAway()"><div class="crisis big" id="crisisBig"><div class="lbl">${EVKIND[ne]} nach dieser Runde</div><h3>${esc(T[ne].title)}</h3>${crisisBody(ne)}<div class="row" style="margin-top:12px"><button class="primary" onclick="crisisAway()">Verstanden</button><span class="hint">${typeof innerWidth!=="undefined"&&innerWidth<1000?"Du findest sie oben in der Runde wieder.":"Du findest sie rechts wieder."}</span></div></div></div>`;}
+ return `<div class="ovl" onclick="if(event.target===this)crisisAway()"><div class="crisis big" id="crisisBig"><div class="lbl">${ne==="E9"?"Historisch! Nach dieser Runde":EVKIND[ne]+" nach dieser Runde"}</div><h3>${esc(T[ne].title)}</h3>${crisisBody(ne)}<div class="row" style="margin-top:12px"><button class="primary" onclick="crisisAway()">Verstanden</button><span class="hint">${typeof innerWidth!=="undefined"&&innerWidth<1000?"Du findest sie oben in der Runde wieder.":"Du findest sie rechts wieder."}</span></div></div></div>`;}
 function crisisAway(){const ov=document.querySelector&&document.querySelector(".ovl");
  const fin=()=>{S.crisisSeen=S.r;fx("bang");render();const slot=document.getElementById&&document.getElementById("crisisSlot");if(slot&&slot.classList)slot.classList.add("landed");};
  if(!ov||!ov.classList||RM()){fin();return;}if(ov.classList.contains("out"))return;ov.classList.add("out");setTimeout(fin,240);}
@@ -1270,7 +1271,8 @@ function voteShow(done){if(typeof document==="undefined"||!document.body||!docum
  document.body.appendChild(o);let fin=false,end=false;const T0=[];const go=()=>{if(fin)return;fin=true;T0.forEach(clearTimeout);o.remove();done&&done();};o.querySelector("#vgo").onclick=go;
  const rows=[...o.querySelectorAll(".vrow")],clock=o.querySelector("#vclock"),tick0=o.querySelector("#vtick"),anc=o.querySelector("#vanc");
  const first=!S.voteSeen;S.voteSeen=1;const SPD=first?32:22,vsay=o.querySelector("#vsay"),nx=o.querySelector("#vnx");
- nx.style.visibility="hidden";if(first)o.querySelector("#vgo").style.display="none";
+ /* «Weiter» erst beim Schlussresultat, sonst klickt man es weg (Rueckmeldung Thierry 2.12.2026) */
+ nx.style.visibility="hidden";o.querySelector("#vgo").style.display="none";
  let sayIv=null,cur=null,wait=null;
  const vnb=o.querySelector("#vnext");const say=(t,next)=>{if(sayIv)clearInterval(sayIv);sayIv=null;wait=null;nx.style.visibility="hidden";vnb.style.display=next&&!fin?"":"none";
   const done=()=>{if(sayIv)clearInterval(sayIv);sayIv=null;cur=null;tick0.textContent=t;anc.classList.remove("talk");if(next&&!fin){wait=next;nx.style.visibility="visible";}};
@@ -1290,7 +1292,7 @@ function voteShow(done){if(typeof document==="undefined"||!document.body||!docum
   const nOk=S.results.filter(x=>x.ok).length;
   try{const sm=o.querySelector("#vsum");if(sm){sm.innerHTML=S.results.map((x,i)=>`<span class="${x.ok?"ok":"no"}"><b>${x.ok?"✓ Angenommen":U[i].split?"✗ Abgelehnt, Ständemehr fehlt":"✗ Abgelehnt"}</b> ${esc(T[x.k].title)}, ${f1(U[i].ja)} % Ja</span>`).join("");sm.hidden=false;}}catch(e){}
   say(nOk===0?"Das Volk hat entschieden: Diesmal kommt nichts durch.":`Das Volk hat entschieden: ${nOk===S.results.length?"Beide Vorlagen sind":"Eine Vorlage ist"} angenommen. ${nOk===S.results.length&&nOk>1?"Sie wirken":"Sie wirkt"} ab ${vorlFrom(S.r)}.`+(U.some(u=>u.split)?" Bei der Initiative sagt das Volk Ja, aber die Mehrheit der Stände fehlt.":""));
-  const sk=o.querySelector("#vskip");if(sk)sk.remove();const b=o.querySelector("#vgo");if(b){b.style.display="";b.textContent=S.screen==="round"&&!G?"Weiter ins Dorf":"Weiter";}};
+  const sk=o.querySelector("#vskip");if(sk)sk.remove();const b=o.querySelector("#vgo");if(b){b.style.display="";b.textContent=S.screen==="round"&&!G?"Weiter ins Dorf":"Weiter";if(!RM()){b.disabled=true;setTimeout(()=>{b.disabled=false;},1500);}}};
  o.querySelector("#vskip").onclick=final;
  if(RM()){final();return;}
  const at=(ms,f)=>T0.push(setTimeout(()=>{if(!fin&&!end)f();},ms));
@@ -1469,7 +1471,7 @@ function eventBox(){
  let h="";
  if(S.event=="abgewendet"){const t=T[S.averted];h=`<div class="lbl">Ereignis abgewendet</div><h2>${esc(t.title)}</h2><p class="sub" style="color:var(--text);font-size:16px">${AVERT[S.averted]||"Du hast vorgesorgt."}</p><div class="callout"><span class="ic">✓</span><span>Vorsorgen hat sich gelohnt.</span></div>`;}
  else if(S.event=="ruhig")h=`<div class="lbl">Ereignis</div><h2>Ein ruhiges Jahr</h2><p class="sub">Nichts Besonderes passiert. Deine Vorsätze halten.</p>`;
- else{const t=T[S.event];h=`<div class="lbl">Ereignis · ${esc(t.head.replace(/^ · /,""))}</div><h2>${esc(t.title)}</h2><p class="sub" style="color:var(--text);font-size:16px">${esc(t.front||"")}</p>${evGame(S.event)&&!(S.event=="E2"&&S.e2Res=="wp")&&!(S.event=="E2m"&&k3())?`<div class="callout"><span class="ic">!</span><span>${esc(evGame(S.event))}</span></div>`:""}<details><summary>Mehr dazu</summary><p>${esc(t.back)}</p></details>`;
+ else{const t=T[S.event];h=`<div class="lbl">${S.event==="E9"?"Historisch!":"Ereignis · "+esc(t.head.replace(/^ · /,""))}</div><h2>${esc(t.title)}</h2><p class="sub" style="color:var(--text);font-size:16px">${esc(t.front||"")}</p>${evGame(S.event)&&!(S.event=="E2"&&S.e2Res=="wp")&&!(S.event=="E2m"&&k3())?`<div class="callout"><span class="ic">!</span><span>${esc(evGame(S.event))}</span></div>`:""}<details><summary>Mehr dazu</summary><p>${esc(t.back)}</p></details>`;
   if(S.event=="E2"&&S.e2Res=="wp")h+=`<div class="callout"><span class="ic">✓</span><span>Statt Öl kommt eine Wärmepumpe. Dank dem Verbot heizt du jetzt erneuerbar: Ab ${vorlFrom(S.r)} heizt du 90 % klimafreundlicher.</span></div>`;
   if(S.event=="E1")h+=`<div class="callout"><span class="ic">!</span><span>Dein Fussabdruck steigt ab ${vorlFrom(S.r)} um 0.1 t pro Jahr.</span></div>`;
   if(S.event=="E2m"){const wer=S.fig=="Noah"?"Deine Eltern haben":"Die Vermieterin hat";h+=S.e2mRes=="wp"?`<div class="callout"><span class="ic">✓</span><span>${wer} eine Wärmepumpe einbauen lassen${k3()?". Dank dem Verbot heizt du jetzt erneuerbar":""}. Ab ${vorlFrom(S.r)} heizt du 90 % klimafreundlicher, ohne dass du etwas zahlst.</span></div>`:`<div class="callout"><span class="ic">!</span><span>${wer} wieder eine Ölheizung einbauen lassen. Sie läuft bis weit nach 2040. «${esc0(T.W2b.title)}» ist bis 2050 gesperrt.</span></div>`;}}
