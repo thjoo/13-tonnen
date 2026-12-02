@@ -1,13 +1,28 @@
 """Gemeinsame Hilfen fuer die Tests von «13 Tonnen».
 
-Getestet wird die gebaute Datei index.html im Hauptordner des Repos (oder die Adresse in GAME_URL).
+Getestet wird die gebaute Datei index.html im Hauptordner des Repos, ausgeliefert von einem kleinen lokalen Server (oder die Adresse in GAME_URL).
 Firebase wird in allen automatischen Tests blockiert: Es entstehen keine Raeume.
 """
-import os, pathlib, pytest
+import os, pathlib, pytest, threading, functools
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-URL = os.environ.get("GAME_URL") or (ROOT / "index.html").as_uri()
+
+def _lokaler_server():
+    """Liefert das Spiel ueber http://127.0.0.1 aus, nicht als file://.
+    Bei file:// ging in Chromium der Spielstand im localStorage beim Neuladen
+    in rund 3 von 10 Faellen verloren (test_allein_weiterspielen_nach_neuladen
+    schlug darum zufaellig fehl, 2.12.2026). Ueber http tritt das nicht auf,
+    und so laeuft das Spiel auch auf GitHub Pages."""
+    class Leise(SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Leise, directory=str(ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{srv.server_address[1]}/index.html"
+
+URL = os.environ.get("GAME_URL") or _lokaler_server()
 GERAETE = {
     "laptop": dict(viewport={"width": 1440, "height": 900}),
     "ipad": dict(viewport={"width": 820, "height": 1180}, is_mobile=True, has_touch=True),
