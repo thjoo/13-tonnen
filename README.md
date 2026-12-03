@@ -27,7 +27,8 @@ Du spielst eine Figur, die 2026 mit dem Schweizer Durchschnitt von 12.8 t Treibh
 
 ## Aufbau
 
-- `src/`: Code (`template.html`, `dorf_anim.js`), Texte der Karten (`texts.json`), Zahlen (`mech.py` erzeugt `mech.json`), Schriften und Stil. `src/build.py` baut daraus die eine Datei `index.html`, die GitHub Pages ausliefert.
+- `src/`: HTML-Gerüst (`template.html`), Stil (`stil.css`), Code (`js/`, `dorf_anim.js`), Texte der Karten (`texts.json`), Zahlen (`mech.py` erzeugt `mech.json`) und Schriften. `src/build.py` baut daraus die eine Datei `index.html`, die GitHub Pages ausliefert.
+- `src/js/`: der Spielcode, aufgeteilt nach Themen. `build.py` hängt die Dateien in der Reihenfolge ihrer Nummern aneinander; spätere Dateien verwenden, was in früheren steht. Die wichtigsten für die Spiellogik: `05_modell.js` (Berechnung des Fussabdrucks), `06_karten.js` (Kosten und Wählen), `07_projekte.js`, `08_krisen.js`, `10_punkte.js` und `11_ablauf.js` (Runden und Abstimmungen). Die Bildschirme stehen in `12_ansicht.js`, das Gruppenspiel in `22_netz.js`.
 - `grafik/`: privates Submodul (thjoo/13-tonnen-grafik) mit den Grafiken von Kenmi und den Dorfdaten. Die Lizenz erlaubt keine Weiterverbreitung der Grafiken als einzelne Dateien, darum sind sie nur eingebettet im fertigen Spiel öffentlich.
 - `tests/`: automatische Tests, siehe unten.
 

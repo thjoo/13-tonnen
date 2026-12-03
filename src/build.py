@@ -1,4 +1,4 @@
-"""Baut index.html aus src/ (Code, Texte, Zahlen) und grafik/ (privates Submodul mit den Grafiken).
+"""Baut index.html aus src/ (HTML-Geruest, Stil, Code in src/js/, Texte, Zahlen) und grafik/ (privates Submodul mit den Grafiken).
 
   python src/build.py          index.html neu schreiben
   python src/build.py --check  nur pruefen, ob index.html zum Quellcode passt (Exit 1, wenn nicht)
@@ -50,6 +50,10 @@ def baue():
         sys.exit("Grafiken fehlen: git submodule update --init (Zugriff auf das private Repo thjoo/13-tonnen-grafik noetig)")
     subprocess.run([sys.executable, str(SRC / "mech.py")], check=True, cwd=SRC, stdout=subprocess.DEVNULL)
     t = lies(SRC / "template.html")
+    # Zuerst Stil und Code einsetzen: Der Code enthaelt selbst Platzhalter (__TEXTS__, __MECH__ usw.),
+    # die danach ersetzt werden. Die JS-Dateien werden in der Reihenfolge ihrer Nummern aneinandergehaengt.
+    t = t.replace("__CSS__", lies(SRC / "stil.css"))
+    t = t.replace("__JS__", "".join(lies(f) for f in sorted((SRC / "js").glob("*.js"))))
     for k, v in [("__FONTS__", lies(SRC / "fonts.css")), ("__TEXTS__", lies(SRC / "texts.json")), ("__MECH__", lies(SRC / "mech.json")),
                  ("__SPR__", lies(GRAFIK / "sprites.json")), ("__DORF__", dorf_snippet()), ("__TON__", toene()), ("__MUSIK__", lies(ROOT / "musik" / "musik.json"))]:
         t = t.replace(k, v)
